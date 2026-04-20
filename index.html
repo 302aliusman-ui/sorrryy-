@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgive Me, Mery</title>
+    <style>
+        /* Google Fonts Import */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+
+        :root {
+            --bg-color: #0f0f0f;        /* Deep Black */
+            --card-bg: #1f1f1f;         /* Dark Grey for cards */
+            --text-main: #f0f0f0;       /* Off-white text (High Contrast) */
+            --text-muted: #b0b0b0;      /* Lighter Grey */
+            --accent: #ff4757;          /* Bright Red */
+            --accent-soft: #ff6b81;
+            --glow: 0 0 15px rgba(255, 71, 87, 0.4);
+            --promise-check: #2ed573;   /* Green for checked promises */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main); /* Ensure body text is white */
+            line-height: 1.8;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Background Animation --- */
+        #hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -10; /* Far behind everything */
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 71, 87, 0.1); /* Very faint */
+            font-size: 20px;
+            animation: floatUp linear infinite;
+        }
+
+        /* --- Typography & Layout --- */
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-main);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1; /* Above background */
+        }
+
+        /* --- Header Section --- */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, #252525 0%, #0f0f0f 100%);
+            padding: 60px 20px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .cute-img-container {
+            width: 180px;
+            height: 180px;
+            margin-bottom: 25px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--accent);
+            box-shadow: var(--glow);
+            animation: float 4s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cute-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .big-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 3s infinite ease-in-out;
+            position: relative;
+            z-index: 2;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+            position: relative;
+            z-index: 2;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- Content Sections --- */
+        section {
+            padding: 80px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* FIX: By default visible. Animation is optional. */
+        .card {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            
+            /* Default visible state */
+            opacity: 1; 
+            transform: translateY(0);
+        }
+
+        /* Animation Class (Added by JS) */
+        .card.animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        .section-title span { color: var(--accent); }
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        .story-text {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-align: justify;
+        }
+
+        .highlight { color: var(--accent-soft); font-weight: 700; }
+
+        /* --- Promise List Styles --- */
+        .promise-list {
+            list-style: none;
+        }
+
+        .promise-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .promise-item:hover {
+            background: #333;
+            transform: translateX(5px);
+        }
+
+        .promise-checkbox {
+            width: 25px;
+            height: 25px;
+            margin-right: 20px;
+            accent-color: var(--promise-check);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .promise-text {
+            font-size: 1.1rem;
+            transition: 0.3s;
+            color: var(--text-main);
+        }
+
+        .promise-item.checked .promise-text {
+            text-decoration: line-through;
+            color: var(--promise-check);
+        }
+
+        /* --- Heal Heart Game Styles --- */
+        #heart-game-container {
+            text-align: center;
+            padding: 50px 20px;
+            background: #1a1a1a;
+            border-radius: 20px;
+            border: 1px solid #333;
+            margin-top: 40px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .broken-heart {
+            font-size: 6rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            filter: brightness(0.5) sepia(1) hue-rotate(-50deg) saturate(0.5); 
+            user-select: none;
+            display: inline-block;
+        }
+
+        .broken-heart:active {
+            transform: scale(0.9);
+        }
+
+        .healed-heart {
+            filter: none !important; 
+            color: var(--accent);
+            text-shadow: 0 0 30px var(--accent);
+            animation: heartbeat 1.5s infinite;
+        }
+
+        #click-counter {
+            margin-top: 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        #heal-message {
+            display: none;
+            color: var(--promise-check);
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            animation: fadeIn 1s;
+        }
+
+        /* --- 100 Languages Grid --- */
+        .sorry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+        }
+
+        .sorry-item {
+            background: #2a2a2a;
+            padding: 12px 5px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            border: 1px solid #333;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .sorry-item:hover {
+            transform: translateY(-3px);
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            z-index: 10;
+        }
+
+        .sorry-lang {
+            display: block;
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Keyframes --- */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-15px); } 60% { transform: translateY(-7px); } }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 20% { opacity: 0.5; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+        @keyframes heartbeat { 0% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Mobile Responsive --- */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2.2rem; }
+            .big-emoji { font-size: 3.5rem; }
+            .sorry-grid { grid-template-columns: repeat(2, 1fr); }
+            .broken-heart { font-size: 5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Animation Container -->
+    <div id="hearts-bg"></div>
+
+    <!-- Hero Section -->
+    <header>
+        <div class="big-emoji">🥺</div>
+        <div class="cute-img-container">
+            <img src="https://picsum.photos/seed/sadpuppy/400/400" alt="Sad Cute Puppy">
+        </div>
+        <h1>Mery, I'm Sorry</h1>
+        <p>I broke your trust, and I hate myself for it. Please read.</p>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        
+        <!-- The Story Section -->
+        <section id="story">
+            <div class="container">
+                <h2 class="section-title">The <span>Truth</span></h2>
+                <div class="card animate"> <!-- Added 'animate' class here -->
+                    <p class="story-text">
+                        You are angry, and you have every right to be. I promised you I would stay away from Saim. But today, our common friend <span class="highlight">Waji</span> returned from Gujarat and wanted to meet.
+                    </p>
+                    <p class="story-text">
+                        I told you about this meeting because I didn't want to hide anything. My intention was only to meet Waji.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Incident Section -->
+        <section id="incident">
+            <div class="container">
+                <h2 class="section-title">What You <span>Missed</span></h2>
+                <div class="card animate"> <!-- Added 'animate' class here -->
+                    <p class="story-text">
+                        When we met, I was talking to Waji. Siam came and put his hand on my shoulder. You saw us standing there, and I know it looked bad.
+                    </p>
+                    <div style="border-left: 4px solid var(--accent); background: rgba(255, 71, 87, 0.05); padding: 20px; margin: 25px 0; border-radius: 0 10px 10px 0;">
+                        <p class="story-text" style="margin-bottom: 0; color: #fff;">
+                            <strong>You missed this part:</strong><br>
+                            I <strong>immediately pushed him back</strong> (peecha kiya). I didn't stand for it because I respect you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Promises Section -->
+        <section id="promises">
+            <div class="container">
+                <h2 class="section-title">I Promise To...</h2>
+                <div class="card animate">
+                    <p class="story-text" style="text-align: center;">Click the boxes to accept my promises.</p>
+                    <ul class="promise-list">
+                        <li class="promise-item" onclick="togglePromise(this, event)">
+                            <input type="checkbox" class="promise-checkbox">
+                            <span class="promise-text">I will never meet Saim alone again.</span>
+                        </li>
+                        <li class="promise-item" onclick="togglePromise(this, event)">
+                            <input type="checkbox" class="promise-checkbox">
+                            <span class="promise-text">I will always tell you when Waji is around.</span>
+                        </li>
+                        <li class="promise-item" onclick="togglePromise(this, event)">
+                            <input type="checkbox" class="promise-checkbox">
+                            <span class="promise-text">I will prioritize your feelings over anyone else.</span>
+                        </li>
+                        <li class="promise-item" onclick="togglePromise(this, event)">
+                            <input type="checkbox" class="promise-checkbox">
+                            <span class="promise-text">I will work hard to earn back your trust.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Heal Heart Game -->
+        <section id="heal-heart">
+            <div class="container">
+                <h2 class="section-title">Fix My Heart</h2>
+                <div class="card animate">
+                    <p class="story-text" style="text-align: center;">
+                        My heart is broken because you are angry. Please tap the heart 10 times to heal it.
+                    </p>
+                    
+                    <div id="heart-game-container">
+                        <div id="heart-icon" class="broken-heart">💔</div>
+                        <div id="click-counter">Clicks needed to heal: 10</div>
+                        <div id="heal-message">Thank you for healing me!</div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 100 Sorries Section -->
+        <section id="sorries">
+            <div class="container">
+                <h2 class="section-title">Sorry in 100 <span>Languages</span></h2>
+                <div class="card animate">
+                    <div class="sorry-grid" id="sorry-container"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p style="color: var(--text-muted);">Waiting for your forgiveness. &hearts;</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. Background Floating Hearts ---
+            const heartsContainer = document.getElementById('hearts-bg');
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 7) + 's'; 
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                
+                heartsContainer.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 12000);
+            }
+            
+            setInterval(createHeart, 600);
+
+
+            // --- 2. Populate 100 Sorries ---
+            const sorries = [
+                { word: "Sorry", lang: "English" }, { word: "Afsos", lang: "Urdu" }, { word: "Maaf Karna", lang: "Hindi" },
+                { word: "Lo siento", lang: "Spanish" }, { word: "Désolé", lang: "French" }, { word: "Entschuldigung", lang: "German" },
+                { word: "Mi dispiace", lang: "Italian" }, { word: "Sinto muito", lang: "Portuguese" }, { word: "Извини", lang: "Russian" },
+                { word: "对不起", lang: "Chinese" }, { word: "ごめんなさい", lang: "Japanese" }, { word: "미안해", lang: "Korean" },
+                { word: "Samahah", lang: "Arabic" }, { word: "Özür dilerim", lang: "Turkish" }, { word: "Synd", lang: "Danish" },
+                { word: "Förlåt", lang: "Swedish" }, { word: "Unohda", lang: "Finnish" }, { word: "Przepraszam", lang: "Polish" },
+                { word: "Promiňte", lang: "Czech" }, { word: "Bocsánat", lang: "Hungarian" }, { word: "Ne pare rău", lang: "Romanian" },
+                { word: "Excusez", lang: "Dutch" }, { word: "Sori", lang: "Indonesian" }, { word: "Paalam", lang: "Tagalog" },
+                { word: "Xin lỗi", lang: "Vietnamese" }, { word: "Khor thot", lang: "Thai" }, { word: "Sumimasen", lang: "Japanese" },
+                { word: "Maf kard", lang: "Persian" }, { word: "Vicsera", lang: "Greek" }, { word: "Pardon", lang: "French" },
+                { word: "Scusa", lang: "Italian" }, { word: "Perdón", lang: "Spanish" }, { word: "Oprosti", lang: "Croatian" },
+                { word: "Izvini", lang: "Serbian" }, { word: "Прости", lang: "Bulgarian" }, { word: "Atingi", lang: "Swahili" },
+                { word: "Khamo", lang: "Hebrew" }, { word: "Askonuchen", lang: "Armenian" }, { word: "Kechiriz", lang: "Uzbek" },
+                { word: "Keşirim", lang: "Kazakh" }, { word: "Ugadu", lang: "Mongolian" }, { word: "Sawatdee", lang: "Lao" },
+                { word: "Chye tin", lang: "Burmese" }, { word: "Maaf", lang: "Malay" }, { word: "Patawad", lang: "Tagalog" },
+                { word: "Ayyo", lang: "Tamil" }, { word: "Kshaminchara", lang: "Kannada" }, { word: "Mapha", lang: "Thai" },
+                { word: "Auw", lang: "Hmong" }, { word: "Thua", lang: "Hmong" }, { word: "Tawba", lang: "Pashto" },
+                { word: "Naxwiri", lang: "Kurdish" }, { word: "Bibûre", lang: "Kurdish" }, { word: "Macha", lang: "Sindhi" },
+                { word: "Khuda maaf", lang: "Urdu" }, { word: "Atban", lang: "Hebrew" }, { word: "Slicha", lang: "Hebrew" },
+                { word: "Afow", lang: "Balochi" }, { word: "Doy koro", lang: "Bengali" }, { word: "Kshamyatha", lang: "Sanskrit" },
+                { word: "Apologies", lang: "English" }, { word: "Forgive me", lang: "English" }, { word: "My bad", lang: "English" },
+                { word: "Excuse me", lang: "English" }, { word: "Pardon", lang: "English" }, { word: "Regret", lang: "English" },
+                { word: "Shikayat", lang: "Urdu" }, { word: "Maafi", lang: "Hindi" }, { word: "Kshama", lang: "Marathi" },
+                { word: "Maaf karo", lang: "Gujarati" }, { word: "Mann karo", lang: "Punjabi" }, { word: "Kshamyinthu", lang: "Telugu" },
+                { word: "Maaf kar do", lang: "Hindi" }, { word: "Sorry ji", lang: "Hindi" }, { word: "Forgive", lang: "English" },
+                { word: "Mistake", lang: "English" }, { word: "Wrong", lang: "English" }, { word: "Blunder", lang: "English" },
+                { word: "Ghalti", lang: "Urdu" }, { word: "Bhool", lang: "Hindi" }, { word: "Chuk", lang: "Punjabi" },
+                { word: "Do sth", lang: "English" }, { word: "Please", lang: "English" }, { word: "Beg", lang: "English" },
+                { word: "Request", lang: "English" }, { word: "Plea", lang: "English" }, { word: "Appeal", lang: "English" },
+                { word: "Petition", lang: "English" }, { word: "Entreaty", lang: "English" }, { word: "Supplication", lang: "English" },
+                { word: " invocation", lang: "English" }, { word: "Litany", lang: "English" }, { word: "Oration", lang: "English" },
+                { word: "Prayer", lang: "English" }, { word: "Devotion", lang: "English" }, { word: "Worship", lang: "English" },
+                { word: "Adore", lang: "English" }, { word: "Revere", lang: "English" }, { word: "Venerate", lang: "English" },
+                { word: "Idolize", lang: "English" }, { word: "Cherish", lang: "English" }, { word: "Treasure", lang: "English" },
+                { word: "Prize", lang: "English" }, { word: "Value", lang: "English" }, { word: "Appreciate", lang: "English" },
+                { word: "Respect", lang: "English" }, { word: "Honor", lang: "English" }, { word: "Esteem", lang: "English" },
+                { word: "Admire", lang: "English" }, { word: "Love", lang: "English" }, { word: "Like", lang: "English" }
+            ];
+
+            const sorryContainer = document.getElementById('sorry-container');
+            sorries.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'sorry-item';
+                div.innerHTML = `<strong>${item.word}</strong><span class="sorry-lang">${item.lang}</span>`;
+                sorryContainer.appendChild(div);
+            });
+
+            // --- 3. Scroll Animations (Safe Mode) ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.card.animate').forEach(card => {
+                observer.observe(card);
+            });
+        });
+
+        // --- 4. Promise Checkbox Logic (Global function) ---
+        function togglePromise(item, evt) {
+            const checkbox = item.querySelector('.promise-checkbox');
+            if (evt.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+            }
+            
+            if (checkbox.checked) {
+                item.classList.add('checked');
+            } else {
+                item.classList.remove('checked');
+            }
+        }
+
+        // --- 5. Heal Heart Game Logic (Global function) ---
+        let clicks = 0;
+        const requiredClicks = 10;
+        const heartIcon = document.getElementById('heart-icon');
+        const counterDisplay = document.getElementById('click-counter');
+        const message = document.getElementById('heal-message');
+
+        heartIcon.addEventListener('click', function() {
+            if (clicks < requiredClicks) {
+                clicks++;
+                counterDisplay.innerText = `Healing... ${clicks}/${requiredClicks}`;
+                this.style.transform = "scale(0.8)";
+                setTimeout(() => {
+                    this.style.transform = "scale(1)";
+                }, 100);
+
+                if (clicks === requiredClicks) {
+                    this.innerHTML = '❤️'; 
+                    this.classList.add('healed-heart');
+                    counterDisplay.style.display = 'none';
+                    message.style.display = 'block';
+                    confettiEffect();
+                }
+            }
+        });
+
+        // --- 6. Confetti Effect ---
+        function confettiEffect() {
+            for(let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.innerText = '💖';
+                conf.style.position = 'fixed';
+                conf.style.left = '50%';
+                conf.style.top = '50%';
+                conf.style.fontSize = '20px';
+                conf.style.pointerEvents = 'none'; 
+                conf.style.zIndex = '9999';
+                conf.style.transition = 'all 1s ease-out';
+                document.body.appendChild(conf);
+
+                setTimeout(() => {
+                    const x = (Math.random() - 0.5) * window.innerWidth * 1.5;
+                    const y = (Math.random() - 0.5) * window.innerHeight * 1.5;
+                    conf.style.transform = `translate(${x}px, ${y}px) scale(0)`;
+                    conf.style.opacity = 0;
+                }, 10);
+
+                setTimeout(() => {
+                    conf.remove();
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
